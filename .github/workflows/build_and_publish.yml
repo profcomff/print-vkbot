@@ -53,9 +53,12 @@ jobs:
       name: Testing
     env:
       CONTAINER_NAME: com_profcomff_vkbot_print_test
+      PRINT_API_TOKEN: ${{ secrets.PRINT_API_TOKEN }}
     permissions:
       packages: read
     steps:
+      - name: Check print API credential
+        run: test -n "$PRINT_API_TOKEN"
       - name: Pull new version
         run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:test
       - name: Migrate DB
@@ -66,6 +69,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env GROUP_ID=${{ vars.GROUP_ID }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --name ${{ env.CONTAINER_NAME }}_migration \
@@ -81,6 +85,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env GROUP_ID=${{ vars.GROUP_ID }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --name ${{ env.CONTAINER_NAME }} \
@@ -95,9 +100,12 @@ jobs:
       name: Production
     env:
       CONTAINER_NAME: com_profcomff_vkbot_print
+      PRINT_API_TOKEN: ${{ secrets.PRINT_API_TOKEN }}
     permissions:
       packages: read
     steps:
+      - name: Check print API credential
+        run: test -n "$PRINT_API_TOKEN"
       - name: Pull new version
         run: docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
       - name: Migrate DB
@@ -108,6 +116,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env GROUP_ID=${{ vars.GROUP_ID }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --name ${{ env.CONTAINER_NAME }}_migration \
@@ -123,6 +132,7 @@ jobs:
             --env DB_DSN=${{ secrets.DB_DSN }} \
             --env GROUP_ID=${{ vars.GROUP_ID }} \
             --env MARKETING_URL=${{ vars.MARKETING_URL }} \
+            --env PRINT_API_TOKEN \
             --env PRINT_URL=${{ vars.PRINT_URL }} \
             --env PRINT_URL_QR=${{ vars.PRINT_URL_QR }} \
             --name ${{ env.CONTAINER_NAME }} \

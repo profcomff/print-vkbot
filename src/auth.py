@@ -12,7 +12,10 @@ def check_union_member(user: vk.EventUser, surname, number) -> None | tuple:
     if not surname or not number:
         return None
     r = requests.get(
-        url=settings.PRINT_URL + '/is_union_member', params=dict(surname=surname, number=number, v=1), timeout=(5, 10)
+        headers=settings.print_headers(user.user_id),
+        url=settings.PRINT_URL + '/is_union_member',
+        params=dict(surname=surname, number=number, v=1),
+        timeout=(5, 10),
     )
     r.raise_for_status()
     if r.json() is True:
