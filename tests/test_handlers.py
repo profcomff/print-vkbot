@@ -11,6 +11,7 @@ def handlers(monkeypatch):
     monkeypatch.setenv('DB_DSN', 'postgresql://test@localhost/test')
     monkeypatch.setenv('GROUP_ID', '123')
     monkeypatch.setenv('MARKETING_URL', 'https://marketing.example')
+    monkeypatch.setenv('PRINT_API_TOKEN', 'test-print-credential')
     monkeypatch.setenv('PRINT_URL', 'https://print.example')
     monkeypatch.setenv('PRINT_URL_QR', 'https://print.example/qr/')
     from src import handlers
@@ -57,3 +58,7 @@ def test_membership_http_error_is_not_treated_as_membership(handlers, mocker):
     with pytest.raises(HTTPError):
         handlers.auth.check_union_member(Mock(user_id=1), 'Иванов', '123')
     response.json.assert_not_called()
+    assert handlers.auth.requests.get.call_args.kwargs['headers'] == {
+        'Authorization': 'test-print-credential',
+        'X-Print-Actor': '1',
+    }
