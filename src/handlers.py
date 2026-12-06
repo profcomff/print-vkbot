@@ -182,7 +182,9 @@ def order_print(user: vk.EventUser, db_requisites):
 
     # Send response
     if r.status_code == 200:
-        vk.send(user, ans.send_to_print.format(title, pin), keyboard=kb.file_settings(pin + '~' + r.json()['qr_grant']))
+        grant = r.json().get('qr_grant')
+        keyboard = kb.file_settings(f'{pin}~{grant}') if grant else None
+        vk.send(user, ans.send_to_print.format(title, pin), keyboard=keyboard)
         marketing.print_success(vk_id=vk_id, surname=surname, number=number, pin=pin)
     elif r.status_code == 413:
         vk.send(user, ans.warn_filesize)

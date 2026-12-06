@@ -62,3 +62,26 @@ def test_membership_http_error_is_not_treated_as_membership(handlers, mocker):
         'Authorization': 'test-print-credential',
         'X-Print-Actor': '1',
     }
+
+
+@pytest.mark.parametrize('grant', [None, 'job-token'])
+def test_success_returns_pin_with_both_api_versions(handlers, mocker, grant):
+    user = Mock(user_id=1)
+    mocker.patch.object(handlers, 'get_attachments', return_value=(b'pdf', 'test.pdf'))
+    mocker.patch.object(handlers.marketing, 'print_success')
+    created, uploaded = Mock(status_code=200), Mock(status_code=200)
+    created.json.return_value = {'pin': '1234'}
+    uploaded.json.return_value = {'qr_grant': grant} if grant else {'pin': '1234'}
+    post = mocker.patch.object(handlers.requests, 'post', side_effect=[created, uploaded])
+    send = mocker.patch.object(handlers.vk, 'send')
+
+    handlers.order_print(user, (1, 'Иванов', '123'))
+
+    for call in post.call_args_list:
+        assert call.kwargs['headers'] == {'Authorization': 'test-print-credential', 'X-Print-Actor': '1'}
+    assert '1234' in send.call_args.args[1]
+    keyboard = send.call_args.kwargs['keyboard']
+    if grant:
+        assert '1234~job-token' in keyboard
+    else:
+        assert keyboard is None
